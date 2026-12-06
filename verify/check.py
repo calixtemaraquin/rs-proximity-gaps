@@ -48,13 +48,26 @@ def _domain(p, n):
 
 
 def max_bad_naive(p, n, k, w):
-    """Max number of bad challenges over all pairs of words. Adding a codeword to u0 or u1 changes
-    no agreement set, so it suffices to run over words supported on the first r = n - k positions
-    (a complete set of coset representatives: no nonzero codeword has k zeros)."""
+    """Max number of bad challenges over ALL p^(2n) pairs of words (u0, u1), straight from the
+    definition: no coset or syndrome reduction. For speed, each word is first tested once against
+    every set S with |S| >= n - w (bitmask of the S where it agrees with a codeword); a pair is then
+    scored per gamma by bitmask arithmetic, which visits the same (pair, gamma, S) combinations."""
     domain = _domain(p, n)
-    pad = [0] * k
-    words = [list(t) + pad for t in product(range(p), repeat=n - k)]
-    return max(len(bad_challenges(p, domain, k, w, u0, u1)) for u0 in words for u1 in words)
+    sets = [[i for i in range(n) if i not in rem]
+            for m in range(min(w, n) + 1) for rem in combinations(range(n), m)]
+    words = list(product(range(p), repeat=n))
+    index = {u: j for j, u in enumerate(words)}
+    mask = [sum(1 << t for t, S in enumerate(sets)
+                if _in_code(p, [domain[i] for i in S], [u[i] for i in S], k)) for u in words]
+    scaled = [[index[tuple(g * a % p for a in u)] for u in words] for g in range(p)]
+    add = [[index[tuple((a + b) % p for a, b in zip(u, v))] for v in words] for u in words]
+    best = 0
+    for i0, row in enumerate(add):
+        for i1 in range(len(words)):
+            both = mask[i0] & mask[i1]
+            cnt = sum(1 for g in range(p) if mask[row[scaled[g][i1]]] & ~both)
+            best = max(best, cnt)
+    return best
 
 
 def check_file(path):

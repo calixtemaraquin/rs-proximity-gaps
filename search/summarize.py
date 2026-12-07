@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from math import comb
 from pathlib import Path
 
+from search.bounds import known_bounds
 from search.campaign import CELLS, KEYS
 from verify.check import check_file
 
@@ -14,7 +15,7 @@ INT_KEYS = ("n", "k", "p", "w", "max_bad")
 
 
 def _load(path):
-    """Return (result, None) or (None, reason)."""
+    """Return (result, None), (result, warning) or (None, reason)."""
     try:
         d = json.loads(path.read_text())
     except (OSError, ValueError) as e:
@@ -26,9 +27,21 @@ def _load(path):
         return None, "missing keys: " + ", ".join(missing)
     if any(type(d[k]) is not int for k in INT_KEYS) or not isinstance(d["method"], str):
         return None, "bad field types"
-    # only the three exhaustive programs can certify; a "lower" file claiming exhaustive does not
+    if any(d[k] < 0 for k in INT_KEYS):
+        return None, "negative integer"
+    n, k, w = d["n"], d["k"], d["w"]
+    if not (1 <= k < n and 1 <= w <= n - k - 1 and d["p"] >= 2):
+        return None, "parameters out of range"
+    if path.name != f"rs{n}-{k}_p{d['p']}_w{w}_{d['method']}.json":
+        return None, "file name does not match its content"
+    if d["method"] == "lower" and d["exhaustive"] is not False:
+        return None, "lower-bound file claims to be exhaustive"
+    # only the three exhaustive programs can certify; a non-boolean flag is reported and counts as non-exhaustive
+    note = None
+    if d["method"] in EXHAUSTIVE_METHODS and not isinstance(d["exhaustive"], bool):
+        note = "exhaustive flag is not a JSON boolean (not counted as exhaustive)"
     d["exhaustive"] = d["exhaustive"] is True and d["method"] in EXHAUSTIVE_METHODS
-    return d, None
+    return d, note
 
 
 def _witness_ok(path):
@@ -62,7 +75,7 @@ def summarize(runs_dir):
         d, err = _load(path)
         if err:
             problems.append(f"{path.name}: {err}")
-        else:
+        if d is not None:
             cells[(d["n"], d["k"], d["p"], d["w"])].append((path, d))
     order = []  # codes in table order, then extras
     for c in CELLS:
@@ -72,6 +85,7 @@ def summarize(runs_dir):
         order.append(nk)
     keys = sorted({(c[1], c[2], c[3], c[4]) for c in CELLS} | set(cells))
 
+    bounds = {}
     info = {}  # key -> (base, value, flags, methods)
     for key in keys:
         n, k, p, w = key
@@ -79,21 +93,14 @@ def summarize(runs_dir):
         base, value, flags = _cell_status([d for _, d in files])
         if any(not _witness_ok(path) for path, _ in files):
             flags.append("BAD WITNESS")
-        r = n - k
-        ctrl = any(d["max_bad"] > comb(n, w) or d["max_bad"] > p
-                   or (d["exhaustive"] and 2 * w < r + 1 and d["max_bad"] > n) for _, d in files)
+        lo, hi = bounds[key] = known_bounds(n, k, p, w)
+        ctrl = any(d["max_bad"] > hi or (d["exhaustive"] and d["max_bad"] < lo) for _, d in files)
         info[key] = [base, value, flags, sorted({d["method"] for _, d in files}), ctrl]
-    # exact values must not decrease with w for fixed (n, k, p)
-    by_code = defaultdict(list)
-    for key in keys:
-        if info[key][0].startswith("exact") and "MISMATCH" not in info[key][2]:
-            by_code[key[:3]].append(key)
-    for group in by_code.values():
-        best = None
-        for key in sorted(group, key=lambda x: x[3]):
-            if best is not None and info[key][1] < best:
-                info[key][4] = True
-            best = max(best or 0, info[key][1])
+    # for w1 < w2 (same n, k, p) every value at w1 must be <= the exact value at w2
+    for k1, k2 in ((a, b) for a in keys for b in keys if a[:3] == b[:3] and a[3] < b[3]):
+        if (info[k2][0].startswith("exact") and "MISMATCH" not in info[k2][2]
+                and info[k1][1] is not None and info[k1][1] > info[k2][1]):
+            info[k1][4] = info[k2][4] = True
     flags_of, entry, stat = {}, {}, {}
     for key, (base, value, flags, methods, ctrl) in info.items():
         fl = flags + (["CONTROL FAILED"] if ctrl else [])
@@ -106,7 +113,8 @@ def summarize(runs_dir):
             text, st = str(value), ""
         else:
             text, st = f"{value} ({base})", base
-        entry[key] = " ".join([text] + fl)
+        lo, hi = bounds[key]
+        entry[key] = " ".join([text, f"[={hi}]" if lo == hi else f"[{lo}..{hi}]"] + fl)
         stat[key] = " ".join(([st] if st else []) + fl)
     ok = not problems and not any(flags_of.values())
 
@@ -122,14 +130,24 @@ def summarize(runs_dir):
             row = [entry.get((n, k, p, w), "-") for p in ps]
             out.append(f"| {w} | {comb(n, w)} | {'yes' if 2 * w < r + 1 else ''} | " + " | ".join(row) + " |")
         out.append("")
-        notes = []
+        notes, open_, fixed = [], [], []
         for key in keys:
             if key[:2] != (n, k):
                 continue
+            lo, hi = bounds[key]
+            cell = f"p = {key[2]}, w = {key[3]}"
+            if info[key][0].startswith("exact") and not flags_of[key] and lo < hi:
+                open_.append(cell)
+            if lo == hi:
+                fixed.append(cell)
             totals[stat[key]] += 1
             if stat[key] != "exact":
                 notes.append(f"- p = {key[2]}, w = {key[3]}: {entry[key]}; methods: "
                              + (", ".join(info[key][3]) or "none"))
+        if open_:
+            out += ["Exact cells not determined by the cited theorems: " + "; ".join(open_), ""]
+        if fixed:
+            out += ["Cells determined by a theorem (lo = hi): " + "; ".join(fixed), ""]
         out += (["Cells that are not plain `exact`:", ""] + notes + [""]) if notes else []
     out += ["## Totals", "", "; ".join(f"{s}: {c}" for s, c in sorted(totals.items())), ""]
     if not ok:
@@ -139,12 +157,13 @@ def summarize(runs_dir):
                 for k, fl in sorted(flags_of.items()) if fl]
         out.append("")
     out += ["## Legend", "",
+            "- `[lo..hi]`: interval proved in the literature (`search/bounds.py`, `PRIOR_ART.md`); `[=v]` when a theorem fixes the value.",
             "- `exact`: at least two exhaustive programs of different methods agree and every witness passes the independent checker.",
             "- `exact (1 method)`: a single exhaustive method; not independently confirmed.",
             "- `≥ B`: only non-exhaustive searches; B is a lower bound.",
             "- `MISMATCH`: exhaustive results disagree, or a lower bound exceeds an exhaustive value.",
             "- `BAD WITNESS`: a stored witness fails the independent check.",
-            "- `CONTROL FAILED`: a value above C(n, w), above p, above n in the unique-decoding range, or decreasing in w.",
+            "- `CONTROL FAILED`: an exhaustive value outside the proved interval, a lower bound above it, or a value at a smaller w above an exact value at a larger w.",
             "- `not computed`: no result file.",
             "- unique decoding: rows with 2w < n - k + 1.", ""]
     return "\n".join(out), ok

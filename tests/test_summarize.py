@@ -111,14 +111,42 @@ def test_exhaustive_below_lo_fails(runs):
     assert not ok and "CONTROL FAILED" in text
 
 
-def test_monotonicity_violated(runs):
-    # a w = 3 exhaustive file with a value (5) below the exact value 7 at w = 2 breaks monotonicity
-    base_w3 = {"n": 8, "k": 4, "p": 17, "w": 3}
-    d = json.loads((runs / "rs8-4_p17_w2_lines.json").read_text())
-    d.update(base_w3, method="lines", max_bad=5)
-    (runs / "rs8-4_p17_w3_lines.json").write_text(json.dumps(d))
+def put(runs, w, method, max_bad):
+    """Hand-written RS[16,8] / F_17 file (witness not valid: only the value matters here)."""
+    d = json.loads((runs / "rs16-8_p17_w4_lower.json").read_text())
+    d.update(w=w, method=method, exhaustive=method != "lower", max_bad=max_bad)
+    (runs / f"rs16-8_p17_w{w}_{method}.json").write_text(json.dumps(d))
+
+
+def problem_line(text, w):
+    return next(x for x in text.splitlines() if x.startswith(f"- RS[16, 8] p = 17 w = {w}:"))
+
+
+def test_monotonicity_exact_values(runs):
+    for m in ("lines", "functionals"):
+        put(runs, 3, m, 5)  # inside [3..16]
+        put(runs, 4, m, 4)  # inside [4..16], but below the value at w = 3
+    (runs / "rs16-8_p17_w4_lower.json").unlink()
     text, ok = summarize(runs)
-    assert not ok and "CONTROL FAILED" in text
+    assert not ok and "CONTROL FAILED" in problem_line(text, 3) and "CONTROL FAILED" in problem_line(text, 4)
+
+
+def test_monotonicity_plateau_not_flagged(runs):
+    for m in ("lines", "functionals"):
+        put(runs, 3, m, 4)
+        put(runs, 4, m, 4)
+    (runs / "rs16-8_p17_w4_lower.json").unlink()
+    text, _ = summarize(runs)
+    assert all("CONTROL FAILED" not in problem_line(text, w) for w in (3, 4))
+
+
+def test_monotonicity_lower_bound_above_exact(runs):
+    put(runs, 3, "lower", 6)  # inside [3..16]
+    for m in ("lines", "functionals"):
+        put(runs, 4, m, 5)
+    (runs / "rs16-8_p17_w4_lower.json").unlink()
+    text, ok = summarize(runs)
+    assert not ok and "CONTROL FAILED" in problem_line(text, 3) and "CONTROL FAILED" in problem_line(text, 4)
 
 
 def test_exhaustive_flag_not_boolean(runs):
@@ -126,7 +154,14 @@ def test_exhaustive_flag_not_boolean(runs):
         (runs / f"rs8-4_p17_w2_{m}.json").unlink()
     tamper(runs / "rs8-4_p17_w2_incidence.json", exhaustive=1)
     text, ok = summarize(runs)
-    assert not ok and "not a JSON boolean" in text and "7 (exact" not in text
+    assert not ok and "rs8-4_p17_w2_incidence.json: exhaustive flag is not a JSON boolean" in text
+    assert "| not computed [2..8] |" in text  # the file takes no part in the cell
+
+
+def test_lower_flag_messages(runs):
+    tamper(runs / "rs16-8_p17_w4_lower.json", exhaustive="yes")
+    text, _ = summarize(runs)
+    assert "rs16-8_p17_w4_lower.json: exhaustive flag is not a JSON boolean" in text
 
 
 def test_three_exhaustive_one_disagrees(runs):
@@ -151,7 +186,7 @@ def test_filename_mismatch(runs):
 def test_lower_claiming_exhaustive(runs):
     tamper(runs / "rs16-8_p17_w4_lower.json", exhaustive=True)
     text, ok = summarize(runs)
-    assert not ok and "claims to be exhaustive" in text
+    assert not ok and "lower result claims to be exhaustive" in text
 
 
 def test_garbage_file(runs):

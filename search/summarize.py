@@ -15,7 +15,7 @@ INT_KEYS = ("n", "k", "p", "w", "max_bad")
 
 
 def _load(path):
-    """Return (result, None), (result, warning) or (None, reason)."""
+    """Return (result, None) or (None, reason)."""
     try:
         d = json.loads(path.read_text())
     except (OSError, ValueError) as e:
@@ -34,14 +34,12 @@ def _load(path):
         return None, "parameters out of range"
     if path.name != f"rs{n}-{k}_p{d['p']}_w{w}_{d['method']}.json":
         return None, "file name does not match its content"
-    if d["method"] == "lower" and d["exhaustive"] is not False:
-        return None, "lower-bound file claims to be exhaustive"
-    # only the three exhaustive programs can certify; a non-boolean flag is reported and counts as non-exhaustive
-    note = None
-    if d["method"] in EXHAUSTIVE_METHODS and not isinstance(d["exhaustive"], bool):
-        note = "exhaustive flag is not a JSON boolean (not counted as exhaustive)"
-    d["exhaustive"] = d["exhaustive"] is True and d["method"] in EXHAUSTIVE_METHODS
-    return d, note
+    if d["method"] == "lower" and d["exhaustive"] is True:
+        return None, "lower result claims to be exhaustive"
+    if not isinstance(d["exhaustive"], bool):  # reported and rejected for every method name
+        return None, "exhaustive flag is not a JSON boolean"
+    d["exhaustive"] = d["exhaustive"] and d["method"] in EXHAUSTIVE_METHODS
+    return d, None
 
 
 def _witness_ok(path):
@@ -75,7 +73,7 @@ def summarize(runs_dir):
         d, err = _load(path)
         if err:
             problems.append(f"{path.name}: {err}")
-        if d is not None:
+        else:
             cells[(d["n"], d["k"], d["p"], d["w"])].append((path, d))
     order = []  # codes in table order, then extras
     for c in CELLS:

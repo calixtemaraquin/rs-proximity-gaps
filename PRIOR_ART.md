@@ -20,7 +20,7 @@ Written for B (the papers' errors times p).
 
 | Range | Bound | Source |
 |---|---|---|
-| 3w ≤ r + 1, any linear code | B ≤ w + 1 | [ABF26, Thm 4.8, p. 18], from Ames–Hazay–Ishai–Venkitasubramaniam, Appendix A |
+| 3w ≤ r, any linear code | B ≤ w + 1 | [ABF26, Thm 4.8, p. 18], from Ames–Hazay–Ishai–Venkitasubramaniam, Appendix A; strict form, see below |
 | 2w ≤ r, RS on any domain | B ≤ n | [ABF26, Thm 4.9 item 1, pp. 18–19], from [BCIKS20, Thm 1.4] |
 | (r + 1)/3 ≤ w < r/2, RS | B ≤ max{n(r − w)/(w(r − 2w)), w + 1} | [ABF26, Thm 4.9 item 2 and Remark 4.10, p. 19], from [BCHKS25, Thm 1.3]; our rewriting, letting γ → 1 |
 | δ ≤ 1 − (1 − δ_min + η)^(1/3), any linear code | B = O(n/η) | [ABF26, Thm 4.11, p. 19], from Gao–Kan–Li, Thm 3 |
@@ -28,12 +28,13 @@ Written for B (the papers' errors times p).
 | below Johnson at gap η0, RS, any field and domain | fewer than 8n·t^3/(3ρ₋) bad γ, t = max{⌈√ρ₋/(2η0)⌉, 3} + 1/2, ρ₋ = (k − 1)/n | [DKT, Thm 4.4, pp. 29–30] |
 | every w, any [n, k] MDS code | B ≤ min over k + 1 ≤ j ≤ a' of ⌊C(n, j)/C(a' − 1, j − 1)⌋, a' = max{a, k + 1} | [Jo, Thm 4.2, p. 11] |
 
+- **Theorem 4.8 at the boundary.** [ABF26] prints the condition as δ ≤ δ_min/3. At equality (3w = r + 1) the bound w + 1 fails: RS[4,2] over F_5 has δ_min = 3/4 and, at δ = 1/4, B = 4 > 2, by direct enumeration of all 5^8 pairs of words (`verify/check.py`); it is also the (5, 4, 2) row of Chojecki's table (section 5), whose rows (11, 10, 8), (13, 12, 10) and (17, 16, 14) contradict it in the same way (B = 10, 12, 16 at w = 1). The bound is therefore used here only for 3w ≤ r. The original paper of Ames et al. was not read, so whether its own statement is strict is not verified here.
 - **Unique decoding.** The first three rows were proved for correlated agreement (CA). They hold for MCA because ε_mca = ε_ca whenever δ < δ_min/2 [ABF26, Lemma 4.6, p. 18, from the WHIR paper, Lemma 4.10], and [ABF26] states them in that form. For an integer budget, δ ≤ (1 − ρ)/2 and δ < δ_min/2 are the same condition, 2w ≤ r. Table 1 of [ABF26] (p. 6) summarises this range as O(n)/|F|; the constant 1 is in Theorem 4.9.
 - **Jo's circuit bound.** Taking j = a' gives B ≤ C(n, w) for w ≤ r − 1; taking j = k + 1 gives B ≤ C(n, k + 1) at every radius [Jo, eq. (23)]. It rests on the fact that one coordinate set witnesses at most one bad γ on a line, plus a count of rejecting local tests [Jo, Lemma 4.1].
 - **Johnson range.** The exact boundary in error units is n − √(n(k − 1)) [Jo, eq. (4), p. 5]. The two restatements of [BCHKS25, Thm 4.6] are not written the same way: [ABF26] asks δ < 1 − √(ρ + 1/n) − η, [Jo] asks (n − w)^2 > n(k − 1), and their multiplicity parameters differ by a factor 2 in η. [BCHKS25] was not read, so this is left unresolved.
 - **Beyond Johnson.** [Jo, Thm 3.4, p. 9]: for fixed r ≥ 2 and h ≥ 1, K large, n = rK and any evaluation set, the h-th integer budget above the boundary has B ≤ A_{r,h}·K^6. [DKT, Thm 5.2, pp. 30–31]: at agreement fraction a1(ρ) + η1, with a1(ρ) = (3ρ + 2√(ρ(5 − ρ)(2 − ρ)))/(8 − ρ) for ρ ≥ 0.183 (a1(1/2) ≈ 0.6899 against √(1/2) ≈ 0.7071), any evaluation set, characteristic 0 or larger than max{k − 1, B_∂}: O_ρ(n^2/η1^4) bad γ. [DKT, Thm 5.7, p. 35]: at agreement ≥ k + 6n/25, characteristic larger than k − 1: at most 1,325,775·n^2. [DKT, Thm 8.1, p. 44]: at agreement ≥ k + δn and n ≥ N(δ): at most C_δ·n^(d(δ)+1), d(δ) = ⌈e^(1.5/δ)⌉. [DKT, pp. 4, 8] attribute earlier capacity-level MCA results on prescribed domains to manuscripts of Zheng and of Jeronimo, and a fixed relative gain with counts exponential in n to Chojecki (ePrint 2026/1463); none was read. [ABF26], written earlier, lists beyond Johnson only folded RS and subspace-design codes (Thm 4.13, 4.14) and RS on random evaluation points (Thm 4.15), all from Goyal–Guruswami.
 - **Interleaving.** ε_mca(C^{≡t}, δ) = ε_mca(C, δ) for every additive code [ABF26, Thm 4.7, p. 18, from Jo, ePrint 2026/891]: a value of B is also the value for every interleaving of the same code.
-- **At n ≤ 16** (our evaluation). The asymptotic rows say nothing for p ≤ 193: both forms of the [BCHKS25] bound are at least 350·n, and the bound of [DKT, Thm 4.4] exceeds 10^5 for RS[8,4] at agreement 5. The theorems beyond Johnson need n large, do not reach these agreements, or give counts above p. What remains is: RS[8,4], B ≤ 2, 8, 56 at w = 1, 2, 3; RS[16,8], B ≤ 2, 3, 4, 16 at w = 1 to 4 and B ≤ 254, 1271, 11440 at w = 5, 6, 7; always B ≤ p. RS[8,4] has no budget beyond Johnson (boundary 8 − √24 ≈ 3.10); RS[16,8] has two, w = 6 and 7 (boundary ≈ 5.42).
+- **At n ≤ 16** (our evaluation). The asymptotic rows say nothing for p ≤ 193: both forms of the [BCHKS25] bound are at least 350·n, and the bound of [DKT, Thm 4.4] exceeds 10^5 for RS[8,4] at agreement 5. The theorems beyond Johnson need n large, do not reach these agreements, or give counts above p. What remains is: RS[8,4], B ≤ 2, 8, 56 at w = 1, 2, 3; RS[16,8], B ≤ 2, 3, 16, 16 at w = 1 to 4 and B ≤ 254, 1271, 11440 at w = 5, 6, 7; always B ≤ p. RS[8,4] has no budget beyond Johnson (boundary 8 − √24 ≈ 3.10); RS[16,8] has two, w = 6 and 7 (boundary ≈ 5.42).
 
 ## 3. Jo's exact endpoint result
 
@@ -110,6 +111,7 @@ This repository is not the first exact computation of this quantity. What it add
 - The same exact computation for codes shaped like the prize's (the order-8 subgroup, a 2-power domain, at rates 1/2, 1/4, 1/8) over prime fields up to 193, with the dependence of B on p.
 - At the endpoint w = r − 1, the values below Jo's field-size threshold (17 and 41 at p = 17 and 41, 54 at p = 73, 56 at p = 113 for RS[8,4]), each inside his interval.
 - RS[16,8] (codimension 8) by a different enumeration: exact at small w and witnessed lower bounds beyond.
+- The exact values also show that Theorem 4.8 as printed in the survey fails at δ = δ_min/3 (section 2).
 
 Nothing here bears on the lengths or field sizes of the challenge.
 

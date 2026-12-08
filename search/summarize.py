@@ -60,7 +60,7 @@ def _cell_status(results):
         value = max(vals)
         if len(vals) > 1 or any(r["max_bad"] > min(vals) for r in low):
             flags.append("MISMATCH")
-        base = "exact" if len({r["method"] for r in exh}) >= 2 else "exact (1 method)"
+        base = "exact" if len({r["method"] for r in exh}) >= 2 else "exact (1 program)"
         return base, value, flags
     return "≥", max(r["max_bad"] for r in low), flags
 
@@ -128,22 +128,24 @@ def summarize(runs_dir):
             row = [entry.get((n, k, p, w), "-") for p in ps]
             out.append(f"| {w} | {comb(n, w)} | {'yes' if 2 * w < r + 1 else ''} | " + " | ".join(row) + " |")
         out.append("")
-        notes, open_, fixed = [], [], []
+        notes, below, fixed = [], [], []
         for key in keys:
             if key[:2] != (n, k):
                 continue
             lo, hi = bounds[key]
             cell = f"p = {key[2]}, w = {key[3]}"
-            if info[key][0].startswith("exact") and not flags_of[key] and lo < hi:
-                open_.append(cell)
+            if info[key][0].startswith("exact") and not flags_of[key] and info[key][1] < hi:
+                below.append(cell)
             if lo == hi:
                 fixed.append(cell)
             totals[stat[key]] += 1
             if stat[key] != "exact":
                 notes.append(f"- p = {key[2]}, w = {key[3]}: {entry[key]}; methods: "
                              + (", ".join(info[key][3]) or "none"))
-        if open_:
-            out += ["Exact cells not determined by the cited theorems: " + "; ".join(open_), ""]
+        if below:
+            out += ["Exhaustive values strictly below the proved upper bound `hi`; they rest on the exhaustive search, "
+                    "the other exhaustive values being fixed by the stored witness and the cited upper bound: "
+                    + "; ".join(below), ""]
         if fixed:
             out += ["Cells determined by a theorem (lo = hi): " + "; ".join(fixed), ""]
         out += (["Cells that are not plain `exact`:", ""] + notes + [""]) if notes else []
@@ -157,7 +159,7 @@ def summarize(runs_dir):
     out += ["## Legend", "",
             "- `[lo..hi]`: interval proved in the literature (`search/bounds.py`, `PRIOR_ART.md`); `[=v]` when a theorem fixes the value.",
             "- `exact`: at least two separately written exhaustive programs agree, every witness passes the independent checker and the controls pass; `lines` and `functionals` are two programs for the same method (the same family of lines, counted differently), `incidence` is the other method.",
-            "- `exact (1 method)`: a single exhaustive method; not independently confirmed.",
+            "- `exact (1 program)`: a single exhaustive program; not independently confirmed.",
             "- `≥ B`: only non-exhaustive searches; B is a lower bound.",
             "- `MISMATCH`: exhaustive results disagree, or a lower bound exceeds an exhaustive value.",
             "- `BAD WITNESS`: a stored witness fails the independent check.",
@@ -172,6 +174,8 @@ def main(argv=None):
     ap.add_argument("--runs", default="results/runs")
     ap.add_argument("--out", default="results/SUMMARY.md")
     a = ap.parse_args(argv)
+    if not Path(a.runs).is_dir():
+        ap.error(f"--runs: no such directory: {a.runs}")  # exit code 2, message on stderr, nothing written
     text, ok = summarize(a.runs)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(text)

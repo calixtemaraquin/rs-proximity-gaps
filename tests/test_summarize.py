@@ -65,7 +65,14 @@ def test_single_lower_is_lower_bound(runs):
 def test_interval_shown(runs):
     text, ok = summarize(runs)
     assert ok and "7 (exact) [2..8]" in text and "not computed [1..2]" in text
-    assert "Exact cells not determined by the cited theorems: p = 17, w = 2" in text
+
+
+def test_values_below_the_upper_bound_are_listed(runs):
+    run_cell((1, 8, 4, 17, 1, "functionals", "laptop"), runs)  # 2 = hi: fixed by the witness and the bound
+    text, ok = summarize(runs)
+    line = next(x for x in text.splitlines() if x.startswith("Exhaustive values strictly below"))
+    assert ok and "2 (exact (1 program)) [1..2]" in text
+    assert "rest on the exhaustive search" in line and line.endswith(": p = 17, w = 2")  # 7 < hi = 8
 
 
 def test_interval_determined_by_theorem(tmp_path):
@@ -88,7 +95,7 @@ def test_one_method(runs):
     (runs / "rs8-4_p17_w2_lines.json").unlink()
     (runs / "rs8-4_p17_w2_functionals.json").unlink()
     text, ok = summarize(runs)
-    assert ok and "7 (exact (1 method))" in text
+    assert ok and "7 (exact (1 program))" in text
 
 
 def test_control_failed(runs):
@@ -124,7 +131,7 @@ def problem_line(text, w):
 
 def test_monotonicity_exact_values(runs):
     for m in ("lines", "functionals"):
-        put(runs, 3, m, 5)  # inside [3..16]
+        put(runs, 3, m, 5)  # inside [3..13]
         put(runs, 4, m, 4)  # inside [4..16], but below the value at w = 3
     (runs / "rs16-8_p17_w4_lower.json").unlink()
     text, ok = summarize(runs)
@@ -141,7 +148,7 @@ def test_monotonicity_plateau_not_flagged(runs):
 
 
 def test_monotonicity_lower_bound_above_exact(runs):
-    put(runs, 3, "lower", 6)  # inside [3..16]
+    put(runs, 3, "lower", 6)  # inside [3..13]
     for m in ("lines", "functionals"):
         put(runs, 4, m, 5)
     (runs / "rs16-8_p17_w4_lower.json").unlink()
@@ -206,3 +213,10 @@ def test_cli_writes_file_and_exit_code(runs, tmp_path):
     (runs / "junk.json").write_text("x")
     assert main(["--runs", str(runs), "--out", str(out)]) == 1
     assert "Problems" in out.read_text()
+
+
+def test_cli_missing_runs_dir(tmp_path, capsys):
+    out = tmp_path / "SUMMARY.md"
+    with pytest.raises(SystemExit) as e:
+        main(["--runs", str(tmp_path / "absent"), "--out", str(out)])
+    assert e.value.code != 0 and not out.exists() and "absent" in capsys.readouterr().err

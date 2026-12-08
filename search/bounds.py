@@ -18,7 +18,10 @@ def known_bounds(n, k, p, w):
         # at 3w = r + 1, e.g. RS[4,2] over F_5 has B = 4 > 2; see PRIOR_ART.md, section 2
         hi.append(w + 1)
     if 2 * w <= r:
-        hi.append(n)  # [ABF26, Thm 4.9]
+        hi.append(n)  # [ABF26, Thm 4.9 item 1]
+    if 3 * w >= r + 1 and 2 * w < r:
+        # [ABF26, Thm 4.9 item 2 and Remark 4.10]: max{n(r-w)/(w(r-2w)), w+1}, limit gamma -> 1; B is an integer
+        hi.append(max(n * (r - w) // (w * (r - 2 * w)), w + 1))
     hi += [comb(n, j) // comb(a - 1, j - 1) for j in range(k + 1, a + 1)]  # [Jo, Thm 4.2]
     lo = [min(w, p)]  # [ABF26, Lemma 4.16]
     if w >= r - 1:

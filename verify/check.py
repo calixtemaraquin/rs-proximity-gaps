@@ -5,6 +5,7 @@ Standard library only; deliberately independent of search/.
 import json
 import sys
 from itertools import combinations, product
+from math import isqrt
 
 
 def _in_code(p, xs, ys, k):
@@ -70,15 +71,23 @@ def max_bad_naive(p, n, k, w):
     return best
 
 
+def _residues(xs, p):
+    """Is xs a list of integers x with 0 <= x < p? (bool and float are refused)"""
+    return isinstance(xs, list) and all(type(x) is int and 0 <= x < p for x in xs)
+
+
 def check_file(path):
-    """True iff the witness file is internally consistent with the definition."""
+    """True iff the witness file is internally consistent with the definition: p prime, the domain the
+    n distinct n-th roots of unity of F_p, words of length n over F_p, and the listed bad challenges."""
     try:
         with open(path) as f:
             d = json.load(f)
         n, k, p, w, dom = d["n"], d["k"], d["p"], d["w"], d["domain"]
-        if len(dom) != n or len(set(dom)) != n or any(pow(x, n, p) != 1 for x in dom):
+        if type(p) is not int or p < 2 or any(p % q == 0 for q in range(2, isqrt(p) + 1)):
             return False
-        if len(d["u0"]) != n or len(d["u1"]) != n:
+        if not _residues(dom, p) or len(dom) != n or len(set(dom)) != n or any(pow(x, n, p) != 1 for x in dom):
+            return False
+        if not all(_residues(d[u], p) and len(d[u]) == n for u in ("u0", "u1")):
             return False
         bad = bad_challenges(p, dom, k, w, d["u0"], d["u1"])
         return bad == d["bad"] and len(bad) == d["max_bad"]

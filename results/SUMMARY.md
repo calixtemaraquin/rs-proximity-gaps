@@ -89,7 +89,7 @@ exact: 27; exact (1 method): 10; not computed: 1; ≥ B: 11
 ## Legend
 
 - `[lo..hi]`: interval proved in the literature (`search/bounds.py`, `PRIOR_ART.md`); `[=v]` when a theorem fixes the value.
-- `exact`: at least two exhaustive programs of different methods agree and every witness passes the independent checker.
+- `exact`: at least two separately written exhaustive programs agree, every witness passes the independent checker and the controls pass; `lines` and `functionals` are two programs for the same method (the same family of lines, counted differently), `incidence` is the other method.
 - `exact (1 method)`: a single exhaustive method; not independently confirmed.
 - `≥ B`: only non-exhaustive searches; B is a lower bound.
 - `MISMATCH`: exhaustive results disagree, or a lower bound exceeds an exhaustive value.

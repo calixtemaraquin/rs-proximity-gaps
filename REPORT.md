@@ -49,11 +49,24 @@ Chaque case calculée a aussi une paire de mots témoin, revérifiée par `verif
 
 ### Ce que « exact » veut dire ici
 
-Une case est `exact` quand trois conditions sont réunies : au moins deux programmes exhaustifs de méthodes différentes donnent le même maximum ; chaque paire de mots enregistrée passe `verify/check.py` ; la valeur est dans l'intervalle prouvé (`search/bounds.py`) et B ne décroît pas quand w augmente.
+Une case est `exact` quand trois conditions sont réunies : au moins deux programmes exhaustifs écrits séparément donnent le même maximum ; chaque paire de mots enregistrée passe le vérificateur indépendant `verify/check.py` ; les contrôles passent, c'est-à-dire que la valeur est dans l'intervalle prouvé (`search/bounds.py`) et que B ne décroît pas quand w augmente.
 
-- `verify/check.py` n'utilise que la bibliothèque standard et ne partage aucun code avec `search/`. Il applique la définition aux mots, pas aux syndromes. Il certifie que la paire enregistrée a exactement les défis mauvais annoncés, donc que B est au moins la valeur.
-- Il ne certifie pas qu'aucune paire ne fait mieux. Cette partie repose sur les programmes exhaustifs et sur leur accord.
-- Il n'y a pas d'objet de preuve formel. Les programmes exhaustifs sont du code C, testé les uns contre les autres, contre l'énumération directe de toutes les paires sur quatre codes minuscules, et contre les 21 valeurs publiées.
+Deux programmes ne veut pas toujours dire deux méthodes. `lines` et `functionals` sont deux programmes pour la même méthode : ils énumèrent la même famille de droites, réduite par les mêmes symétries (multiplication par un scalaire, rotation cyclique du domaine), et ne diffèrent que par la façon de compter les défis mauvais d'une droite. `incidence` est l'autre méthode : il énumère des paires d'ensembles de positions. Sur les 27 cases `exact`, 20 sont confirmées par les deux méthodes et 7 par les deux programmes de droites seulement : RS[8,4] à w = 3 pour p = 41, 73, 89, 97, 113, et RS[8,2] à w = 4 et 5.
+
+Sur quoi repose chaque valeur :
+
+- **Le vérificateur certifie une borne inférieure.** `verify/check.py` n'utilise que la bibliothèque standard et ne partage aucun code avec `search/`. Il applique la définition aux mots, pas aux syndromes. Il certifie que la paire enregistrée a exactement les défis mauvais annoncés, donc que B est au moins la valeur.
+- **Quand la valeur est égale à la borne supérieure `hi` de son intervalle prouvé, la recherche exhaustive n'est pas nécessaire.** La paire vérifiée donne B ≥ valeur et le théorème cité donne B ≤ valeur, à condition que la borne citée soit vraie telle qu'elle est utilisée ici. C'est le cas de 25 des 37 cases qui ont une valeur exhaustive : 17 des 27 cases `exact` et 8 des 10 cases `exact (1 method)`. La borne est, selon la case :
+  - hi = w + 1, les 16 cases avec 3w ≤ r : théorème 4.8 de la synthèse sous sa forme stricte. Sa source d'origine n'a pas été lue, et la synthèse l'imprime avec une condition qui échoue à l'égalité (voir plus bas) : la forme stricte est admise. Ces 16 valeurs sont aussi trouvées par la recherche exhaustive, et par les deux méthodes pour les 10 cases `exact`.
+  - hi = p, 3 cases (RS[8,4] à w = 3 pour p = 17 et 41, RS[8,2] à w = 5) : trivial, un défi est un élément du corps.
+  - hi = n, 1 case (RS[8,2] à w = 3) : théorème 4.9, point 1, de la synthèse (borne du décodage unique), que la synthèse reprend d'un article non lu.
+  - hi = 56 = C(8, 5), 5 cases (RS[8,4] à w = 3 pour p = 89 à 193) : théorèmes 4.2 et 4.3 de Jo.
+- **Quand la valeur est strictement sous `hi`, elle repose sur la recherche exhaustive.** Le vérificateur ne certifie pas qu'aucune paire ne fait mieux : cela repose sur les programmes. Il y a 12 cases de ce type :
+  - RS[8,4] à w = 2 pour les huit nombres premiers (7 pour p = 17, puis 6, contre 8) : les deux méthodes, avec trois programmes pour p ≤ 113, et `functionals` avec `incidence` pour p = 137 et 193.
+  - RS[8,4] à w = 3 pour p = 73 (54 contre 56) et RS[8,2] à w = 4 (13 contre 17) : `lines` et `functionals` seulement, donc une seule méthode. Leur accord ne contrôle pas l'énumération qu'ils partagent.
+  - RS[8,1] à w = 3 (4 contre 7) et RS[16,8] sur F_17 à w = 3 (5 contre 16) : `incidence` seul, statut `exact (1 method)`.
+- **En résumé.** Sur les sept cases confirmées par les deux programmes de droites seulement, cinq valent leur borne supérieure et deux reposent sur l'énumération commune. Sur les dix cases à un seul programme, huit valent leur borne supérieure et deux reposent sur ce seul programme.
+- **Il n'y a pas d'objet de preuve formel.** Les programmes exhaustifs sont du code C, testé les uns contre les autres, contre l'énumération directe de toutes les paires sur quatre codes minuscules, et contre les 21 valeurs publiées.
 
 ### Confirmé une seule fois
 
@@ -123,7 +136,7 @@ C'est une remarque sur l'énoncé tel qu'il est imprimé dans la synthèse. L'ar
 
 - **Petits corps, petites longueurs.** Corps premiers p ≤ 193, n ≤ 16, domaine égal au sous-groupe lui-même, droites u0 + γ·u1 seulement. Dans toutes les cases B ≤ p ≤ 193, alors qu'une erreur de 2^-128 demande un corps d'au moins 2^128 éléments : aucun de ces nombres ne se transporte à cette échelle.
 - **Pas de preuve formelle.** L'exhaustivité repose sur du code C et sur l'accord de deux programmes.
-- **Indépendance partielle de `lines` et `functionals`.** Ils ont été écrits séparément et comptent les défis mauvais d'une droite de deux façons différentes, mais ils énumèrent la même famille réduite de droites. Là où ils sont les deux seules confirmations (RS[8,4] à w = 3 pour p = 41 à 113, et RS[8,2] à w = 4 et 5), leur accord ne contrôle pas la réduction par symétries elle-même. Cette réduction est contrôlée ailleurs : par `incidence`, qui énumère autrement, sur les cases où il tourne ; par la référence numpy avec la symétrie de rotation désactivée (RS[8,4] sur F_17) ; par l'énumération directe sur quatre codes minuscules.
+- **Indépendance partielle de `lines` et `functionals`.** Ce sont deux programmes pour une même méthode : écrits séparément, ils comptent les défis mauvais d'une droite de deux façons différentes, mais ils énumèrent la même famille réduite de droites. Là où ils sont les deux seules confirmations (RS[8,4] à w = 3 pour p = 41 à 113, et RS[8,2] à w = 4 et 5), leur accord ne contrôle pas la réduction par symétries elle-même. Deux de ces sept cases en dépendent, celles dont la valeur est sous la borne supérieure prouvée : RS[8,4] à w = 3 pour p = 73, et RS[8,2] à w = 4. Cette réduction est contrôlée ailleurs : par `incidence`, qui énumère autrement, sur les cases où il tourne ; par la référence numpy avec la symétrie de rotation désactivée (RS[8,4] sur F_17) ; par l'énumération directe sur quatre codes minuscules.
 - **Un seul programme exhaustif pour RS[8,1] et RS[16,8].**
 - **Cinq calculs différés**, faute d'accès à la seconde machine : `lines` pour RS[8,4] à p = 137 (w = 1, 2, 3) et à p = 193 (w = 3), et `incidence` pour RS[8,1] sur F_17 à w = 4. Conséquence : RS[8,4] à w = 3 reste `exact (1 method)` pour p = 137 et 193, et RS[8,1] à w = 4 est `not computed`. Pour p = 137 à w = 1 et 2, deux autres programmes concordent déjà ; il ne manque qu'une troisième confirmation.
 - **Bornes inférieures faibles sur RS[16,8].** En 600 s l'heuristique n'y examine que 4000 à 95 000 droites environ (champ `lines` des fichiers). Ces bornes peuvent être loin de la vraie valeur.

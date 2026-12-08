@@ -12,7 +12,7 @@ That survey reviews the open problems relevant to the Ethereum Foundation's [Pro
 
 - **Reproduced, not new.** The 21 values of the rs-mca table with 1 ≤ w ≤ n − k − 1 are recomputed here: all 21 by `functionals` and `lines`, the 16 with w ≤ 2 by `incidence` (`tests/test_literature.py`). Every value agrees.
 - **Codes computed here.** RS[8,4] on the subgroup of order 8 of F_p, for the eight primes p ≡ 1 mod 8 up to 193; RS[8,2] and RS[8,1] over F_17; RS[16,8] over F_17 and F_97. That makes 49 cells (p, n, k, w). None is in the rs-mca table. Apart from the values fixed by Jo's endpoint theorem (PRIOR_ART.md, section 3), no exact maximum was found, in the sources read for PRIOR_ART.md (section 5), for a code on a proper subgroup (n < q − 1), for n = 8, or for a field with more than 23 elements. Sources that were not read may contain some.
-- **Exact, two exhaustive programs agree:** 27 cells. RS[8,4] at w = 1 and 2 for all eight primes and at w = 3 for p ≤ 113; RS[8,2] over F_17 at w = 1 to 5.
+- **Exact, two separately written exhaustive programs agree:** 27 cells. RS[8,4] at w = 1 and 2 for all eight primes and at w = 3 for p ≤ 113; RS[8,2] over F_17 at w = 1 to 5. For 7 of them the two programs share one method (see "Certification").
 - **Exact by one program only:** 10 cells. RS[8,4] at w = 3 for p = 137 and 193; RS[8,1] at w = 1, 2, 3; RS[16,8] at w = 1, 2, 3 over F_17 and at w = 1, 2 over F_97.
 - **Lower bounds only:** 11 cells, from a heuristic search that is not exhaustive. RS[8,1] at w = 5, 6; RS[16,8] at w = 4 to 7 over F_17 and at w = 3 to 7 over F_97. One cell, RS[8,1] at w = 4, is not computed.
 - **Deferred.** Five planned runs needed a second machine that was not available: `lines` for RS[8,4] at p = 137 (w = 1, 2, 3) and at p = 193 (w = 3), and `incidence` for RS[8,1] over F_17 at w = 4. Hence RS[8,4] at w = 3 stays `exact (1 method)` for p = 137 and 193, and RS[8,1] at w = 4 is `not computed`. RS[8,4] at p = 137, w = 1 and 2, is confirmed by two other programs and only misses a third.
@@ -96,7 +96,7 @@ This is an observation about the statement as printed in the survey. The origina
 
 **Reduction to lines.** Let H be the r × n parity-check matrix with H[j][i] = x_i^(j+1), where x_0, …, x_(n−1) are the points of L. For a set T of w positions, let V_T be the span of the columns of H indexed by T. A pair (u0, u1) has syndromes s0 = H·u0 and d = H·u1, and γ is bad for the pair exactly when some T has s0 + γ·d in V_T and d not in V_T. The number of bad challenges therefore depends only on the line γ ↦ s0 + γ·d of F_p^r, and the maximum over the p^(2n) pairs of words becomes a maximum over the lines of F_p^r. The rs-mca note uses the same reduction to syndrome classes.
 
-Three programs compute the maximum exhaustively. One program searches without being exhaustive.
+Three programs compute the maximum exhaustively, by two methods. One program searches without being exhaustive.
 
 - `search/lines.c` (method 1, with a table). It tabulates, for every point of F_p^r, the sets T whose V_T contains the point, then enumerates the lines: directions d up to a scalar and up to the cyclic rotation of the domain, base points s0 modulo d and up to a scalar. The table has p^r entries: about 11 GB for RS[8,4] at p = 193.
 - `search/functionals.c` (method 1, no table). It enumerates the same lines. For each T it keeps the r − w linear forms that vanish on V_T; on a given line a set T yields at most one candidate γ, which is then tested against every form. It was written without reading `lines.c`.
@@ -111,20 +111,31 @@ Method 1 enumerates about p^(2r−3)/n lines. That is within reach for RS[8,4] (
 
 A cell is **`exact`** when three conditions hold.
 
-1. At least two exhaustive programs of different methods report the same maximum.
-2. Every pair of words stored for the cell passes `verify/check.py`.
-3. The value lies in the interval proved in the literature (`search/bounds.py`), and B does not decrease from one budget to the next.
+1. At least two separately written exhaustive programs report the same maximum.
+2. Every pair of words stored for the cell passes the independent checker `verify/check.py`.
+3. The controls pass: the value lies in the interval proved in the literature (`search/bounds.py`), and B does not decrease from one budget to the next.
 
-What each part establishes:
+Two programs do not always mean two methods. `lines` and `functionals` are two programs for the same method: they enumerate the same family of lines, reduced by the same symmetries (scaling, and the cyclic rotation of the domain), and differ in how they count the bad challenges of a line. `incidence` is the other method: it enumerates pairs of sets of positions. Of the 27 `exact` cells, 20 are confirmed by both methods and 7 by the two line programs only: RS[8,4] at w = 3 for p = 41, 73, 89, 97, 113, and RS[8,2] at w = 4 and 5.
 
-- `verify/check.py` uses the standard library only and shares no code with `search/`. It applies the definition to the words, not to syndromes: for every S with |S| ≥ n − w it tests by interpolation whether u0, u1 and u0 + γ·u1 agree with codewords on S. It certifies that the stored pair has exactly the listed bad challenges, hence that B is at least the value.
-- That no pair does better is not certified by the checker. It rests on the exhaustive programs and on their agreement.
-- `lines` and `functionals` were written separately and count the bad challenges of a line in different ways, but they enumerate the same reduced family of lines. Where they are the only two confirmations (RS[8,4] at w = 3 for p = 41 to 113, and RS[8,2] at w = 4 and 5), their agreement does not cross-check the symmetry reduction itself. That reduction is cross-checked elsewhere: by `incidence`, which enumerates differently, on the cells where it runs; by the numpy reference with the rotation symmetry switched off; and by the direct enumeration on tiny codes (see "Controls").
-- There is no formal proof object. The exhaustive programs are C code, tested against each other, against the definition on tiny codes, and against the 21 published values.
+What each value rests on:
+
+- **The checker certifies a lower bound.** `verify/check.py` uses the standard library only and shares no code with `search/`. It applies the definition to the words, not to syndromes: for every S with |S| ≥ n − w it tests by interpolation whether u0, u1 and u0 + γ·u1 agree with codewords on S. It certifies that the stored pair has exactly the listed bad challenges, hence that B is at least the value.
+- **Where the value equals the upper end `hi` of its proved interval, exhaustive search is not needed.** The checked pair gives B ≥ value and the cited theorem gives B ≤ value, provided the cited bound holds as it is used here. This is the case for 25 of the 37 cells that have an exhaustive value: 17 of the 27 `exact` cells and 8 of the 10 `exact (1 method)` cells. The bound is, by cell:
+  - hi = w + 1, the 16 cells with 3w ≤ r: Theorem 4.8 of the survey in its strict form. Its original source was not read, and the survey prints it with a condition that fails at equality (see "Results"), so the strict form is taken on trust. These 16 values are also found by exhaustive search, by both methods for the 10 `exact` ones.
+  - hi = p, 3 cells (RS[8,4] at w = 3 for p = 17 and 41, RS[8,2] at w = 5): trivial, a challenge is a field element.
+  - hi = n, 1 cell (RS[8,2] at w = 3): Theorem 4.9, item 1, of the survey, the unique-decoding bound, which the survey takes from a paper that was not read.
+  - hi = 56 = C(8, 5), 5 cells (RS[8,4] at w = 3 for p = 89 to 193): Jo's Theorems 4.2 and 4.3.
+- **Where the value is strictly below `hi`, it rests on exhaustive search.** That no pair does better is not certified by the checker; it rests on the programs. There are 12 such cells:
+  - RS[8,4] at w = 2 for all eight primes (7 at p = 17, then 6, against 8): both methods, with three programs for p ≤ 113 and `functionals` with `incidence` for p = 137 and 193.
+  - RS[8,4] at w = 3 for p = 73 (54 against 56) and RS[8,2] at w = 4 (13 against 17): `lines` and `functionals` only, hence one method. Their agreement does not cross-check the enumeration they share.
+  - RS[8,1] at w = 3 (4 against 7) and RS[16,8] over F_17 at w = 3 (5 against 16): `incidence` only, status `exact (1 method)`.
+- **In short.** Of the seven cells confirmed by the two line programs only, five equal their upper bound and two rest on the shared enumeration. Of the ten cells with one program, eight equal their upper bound and two rest on that single program.
+- **The shared enumeration is cross-checked elsewhere:** by `incidence`, which enumerates differently, on the cells where it runs; by the numpy reference with the rotation symmetry switched off (RS[8,4] over F_17); and by the direct enumeration on tiny codes (see "Controls").
+- **There is no formal proof object.** The exhaustive programs are C code, tested against each other, against the definition on tiny codes, and against the 21 published values.
 
 Other statuses:
 
-- `exact (1 method)`: a single exhaustive method ran. The value is not independently confirmed.
+- `exact (1 method)`: a single exhaustive program ran. The value is not independently confirmed.
 - `≥ B`: only the heuristic ran. The number is a lower bound, witnessed by a checked pair.
 - `not computed`: no result file.
 

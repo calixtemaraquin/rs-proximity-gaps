@@ -8,8 +8,9 @@ from verify.check import bad_challenges, max_bad_naive
 
 
 @pytest.mark.parametrize("p,n,k,w", [(7, 3, 1, 1), (5, 4, 2, 1), (5, 4, 1, 1), (5, 4, 1, 2)])
-def test_matches_naive(p, n, k, w):
-    assert max_bad_lines(p, n, k, w)["max_bad"] == max_bad_naive(p, n, k, w)
+@pytest.mark.parametrize("symmetry", [True, False])
+def test_matches_naive(p, n, k, w, symmetry):
+    assert max_bad_lines(p, n, k, w, symmetry=symmetry)["max_bad"] == max_bad_naive(p, n, k, w)
 
 
 @pytest.mark.parametrize("w,expected", [(1, 2), (2, 7), (3, 17)])

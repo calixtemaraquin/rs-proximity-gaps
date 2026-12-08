@@ -17,7 +17,7 @@ Seuls les budgets 1 ≤ w ≤ r − 1 sont calculés : à partir de w = r − 1 
 - **Des valeurs exactes de cette quantité existent déjà.** Le dépôt github.com/przchojecki/rs-mca les donne pour onze codes jouets avec n = q − 1 et q ≤ 23 (PRIOR_ART.md, section 5). Nos programmes retrouvent ses 21 valeurs avec 1 ≤ w ≤ n − k − 1 : les 21 par `functionals` et `lines`, les 16 avec w ≤ 2 par `incidence` (`tests/test_literature.py`). Ce dépôt reproduit donc ces valeurs et étend le calcul à d'autres codes.
 - **Aucun des codes calculés ici n'est dans cette table** : RS[8,4] sur le sous-groupe d'ordre 8 de F_p pour les huit nombres premiers p ≡ 1 mod 8 jusqu'à 193 ; RS[8,2] et RS[8,1] sur F_17 ; RS[16,8] sur F_17 et F_97.
 - **L'extrémité w ≥ r − 1 est encadrée par un théorème.** Le théorème 4.3 de Jo (ePrint 2026/1432) donne ⌈Mp/(p + M − 1)⌉ ≤ B ≤ min(M, p) avec M = C(n, k + 1), et B = M dès que p > C(M, 2). Pour RS[16,8] à w = 7, M = 11 440 dépasse (p − 1)² et les deux bornes coïncident : B = 17 sur F_17 et B = 97 sur F_97. Ces deux cases sont une conséquence du théorème, pas un résultat de ce dépôt.
-- **Ce qui n'a pas été trouvé ailleurs**, dans les sources lues pour PRIOR_ART.md et en dehors des valeurs que fixe le théorème de Jo : un maximum exact pour un code sur un sous-groupe propre (n < q − 1), pour n = 8, ou pour un corps de plus de 23 éléments. Les sources non lues peuvent en contenir.
+- **Ce qui n'a pas été trouvé ailleurs**, dans les sources lues pour PRIOR_ART.md et en dehors des valeurs que fixe le théorème de Jo : un maximum exact pour un code sur un sous-groupe propre (n < q − 1), pour n = 8, ou pour un corps de plus de 23 éléments. Une exception : RS[8,4] sur F_17 à w = 3. Le recensement « sparse-layer census » du dépôt rs-mca, repris d'un dépôt externe, contient une paire de mots sur le sous-groupe d'ordre 8 de F_17, avec k = 4 et au rayon 3, dont les 17 défis sont mauvais (PRIOR_ART.md, section 5). Comme B ≤ p, cette paire donnait déjà B = 17 : cette case n'est pas nouvelle. Les sources non lues peuvent contenir d'autres valeurs.
 
 ## Résultats et certitude
 
@@ -32,18 +32,18 @@ Chaque case calculée a aussi une paire de mots témoin, revérifiée par `verif
 | RS[8,4], w = 2, p = 41 à 193 (7 cases) | 6 | `functionals` et `incidence` partout ; `lines` pour p ≤ 113 | `exact` |
 | RS[8,4], w = 3, p = 17 | 17 | `lines`, `functionals`, `incidence` | `exact` |
 | RS[8,4], w = 3, p = 41, 73, 89, 97, 113 | 41, 54, 56, 56, 56 | `lines` et `functionals` | `exact` |
-| RS[8,4], w = 3, p = 137, 193 | 56, 56 | `functionals` seul | `exact (1 method)` |
+| RS[8,4], w = 3, p = 137, 193 | 56, 56 | `functionals` seul | `exact (1 program)` |
 | RS[8,2], F_17, w = 1, 2, 3 | 2, 3, 8 | `lines`, `functionals`, `incidence` | `exact` |
 | RS[8,2], F_17, w = 4, 5 | 13, 17 | `lines` et `functionals` | `exact` |
-| RS[8,1], F_17, w = 1, 2, 3 | 2, 3, 4 | `incidence` seul | `exact (1 method)` |
+| RS[8,1], F_17, w = 1, 2, 3 | 2, 3, 4 | `incidence` seul | `exact (1 program)` |
 | RS[8,1], F_17, w = 4 | non calculé | aucun (calcul différé) | `not computed` |
 | RS[8,1], F_17, w = 5 | ≥ 10 | aucun ; recherche heuristique | `≥ B` |
 | RS[8,1], F_17, w = 6 | ≥ 17, donc 17 | aucun ; recherche heuristique | `≥ B` |
-| RS[16,8], F_17, w = 1, 2, 3 | 2, 3, 5 | `incidence` seul | `exact (1 method)` |
+| RS[16,8], F_17, w = 1, 2, 3 | 2, 3, 5 | `incidence` seul | `exact (1 program)` |
 | RS[16,8], F_17, w = 4 | ≥ 7 | aucun ; recherche heuristique | `≥ B` |
 | RS[16,8], F_17, w = 5, 6 | ≥ 17, donc 17 | aucun ; recherche heuristique | `≥ B` |
 | RS[16,8], F_17, w = 7 | 17 (théorème de Jo) | aucun ; l'heuristique retrouve 17 | `≥ B` |
-| RS[16,8], F_97, w = 1, 2 | 2, 3 | `incidence` seul | `exact (1 method)` |
+| RS[16,8], F_97, w = 1, 2 | 2, 3 | `incidence` seul | `exact (1 program)` |
 | RS[16,8], F_97, w = 3, 4, 5, 6 | ≥ 4, ≥ 6, ≥ 12, ≥ 74 | aucun ; recherche heuristique | `≥ B` |
 | RS[16,8], F_97, w = 7 | 97 (théorème de Jo) | aucun ; l'heuristique retrouve 97 | `≥ B` |
 
@@ -56,7 +56,7 @@ Deux programmes ne veut pas toujours dire deux méthodes. `lines` et `functional
 Sur quoi repose chaque valeur :
 
 - **Le vérificateur certifie une borne inférieure.** `verify/check.py` n'utilise que la bibliothèque standard et ne partage aucun code avec `search/`. Il applique la définition aux mots, pas aux syndromes. Il certifie que la paire enregistrée a exactement les défis mauvais annoncés, donc que B est au moins la valeur.
-- **Quand la valeur est égale à la borne supérieure `hi` de son intervalle prouvé, la recherche exhaustive n'est pas nécessaire.** La paire vérifiée donne B ≥ valeur et le théorème cité donne B ≤ valeur, à condition que la borne citée soit vraie telle qu'elle est utilisée ici. C'est le cas de 25 des 37 cases qui ont une valeur exhaustive : 17 des 27 cases `exact` et 8 des 10 cases `exact (1 method)`. La borne est, selon la case :
+- **Quand la valeur est égale à la borne supérieure `hi` de son intervalle prouvé, la recherche exhaustive n'est pas nécessaire.** La paire vérifiée donne B ≥ valeur et le théorème cité donne B ≤ valeur, à condition que la borne citée soit vraie telle qu'elle est utilisée ici. C'est le cas de 25 des 37 cases qui ont une valeur exhaustive : 17 des 27 cases `exact` et 8 des 10 cases `exact (1 program)`. La borne est, selon la case :
   - hi = w + 1, les 16 cases avec 3w ≤ r : théorème 4.8 de la synthèse sous sa forme stricte. Sa source d'origine n'a pas été lue, et la synthèse l'imprime avec une condition qui échoue à l'égalité (voir plus bas) : la forme stricte est admise. Ces 16 valeurs sont aussi trouvées par la recherche exhaustive, et par les deux méthodes pour les 10 cases `exact`.
   - hi = p, 3 cases (RS[8,4] à w = 3 pour p = 17 et 41, RS[8,2] à w = 5) : trivial, un défi est un élément du corps.
   - hi = n, 1 case (RS[8,2] à w = 3) : théorème 4.9, point 1, de la synthèse (borne du décodage unique), que la synthèse reprend d'un article non lu.
@@ -64,13 +64,13 @@ Sur quoi repose chaque valeur :
 - **Quand la valeur est strictement sous `hi`, elle repose sur la recherche exhaustive.** Le vérificateur ne certifie pas qu'aucune paire ne fait mieux : cela repose sur les programmes. Il y a 12 cases de ce type :
   - RS[8,4] à w = 2 pour les huit nombres premiers (7 pour p = 17, puis 6, contre 8) : les deux méthodes, avec trois programmes pour p ≤ 113, et `functionals` avec `incidence` pour p = 137 et 193.
   - RS[8,4] à w = 3 pour p = 73 (54 contre 56) et RS[8,2] à w = 4 (13 contre 17) : `lines` et `functionals` seulement, donc une seule méthode. Leur accord ne contrôle pas l'énumération qu'ils partagent.
-  - RS[8,1] à w = 3 (4 contre 7) et RS[16,8] sur F_17 à w = 3 (5 contre 16) : `incidence` seul, statut `exact (1 method)`.
+  - RS[8,1] à w = 3 (4 contre 7) et RS[16,8] sur F_17 à w = 3 (5 contre 13) : `incidence` seul, statut `exact (1 program)`.
 - **En résumé.** Sur les sept cases confirmées par les deux programmes de droites seulement, cinq valent leur borne supérieure et deux reposent sur l'énumération commune. Sur les dix cases à un seul programme, huit valent leur borne supérieure et deux reposent sur ce seul programme.
 - **Il n'y a pas d'objet de preuve formel.** Les programmes exhaustifs sont du code C, testé les uns contre les autres, contre l'énumération directe de toutes les paires sur quatre codes minuscules, et contre les 21 valeurs publiées.
 
 ### Confirmé une seule fois
 
-Dix cases n'ont qu'un programme exhaustif (`exact (1 method)`). Elles ne sont pas annoncées comme exactes.
+Dix cases n'ont qu'un programme exhaustif (`exact (1 program)`). Elles ne sont pas annoncées comme exactes.
 
 - RS[8,1] et RS[16,8] : seul `incidence` atteint ces codes. La méthode par droites doit énumérer environ p^(2r−3)/n droites, ce qui est hors de portée pour r = 7 et r = 8. Ces cases ne peuvent pas avoir de seconde confirmation dans cette version.
 - RS[8,4] à w = 3 pour p = 137 et 193 : `functionals` seul. La confirmation par `lines` fait partie des calculs différés (voir « Limites »).
@@ -97,7 +97,7 @@ Onze cases n'ont qu'une recherche heuristique (`search/lower.py`) : elle constru
 - **w = 1.** B = 2 pour tout p : c'est la borne prouvée w + 1.
 - **w = 2.** B = 7 pour p = 17, puis B = 6 pour les sept nombres premiers de 41 à 193. La borne prouvée est n = 8 (décodage unique) ; elle n'est pas atteinte.
 - **w = 3, ce qui est prouvé.** M = C(8, 5) = 56 est un plafond prouvé : B ≤ min(56, p). Le théorème de Jo ne donne la valeur 56 que pour p > C(56, 2) = 1540. Les huit nombres premiers calculés sont sous ce seuil : pour chacun, le théorème ne donne qu'un intervalle.
-- **w = 3, ce qui est calculé.** B = p pour p = 17 et 41. B = 54 pour p = 73, soit deux de moins que le plafond. B = 56 pour les cinq nombres premiers de 89 à 193. Chaque valeur est dans l'intervalle de Jo, aucune n'en découle. Les valeurs pour p = 137 et 193 ne viennent que d'un programme.
+- **w = 3, ce qui est calculé.** B = p pour p = 17 et 41 ; pour p = 17, une paire publiée donnait déjà cette valeur (voir « Ce qui existait déjà »). B = 54 pour p = 73, soit deux de moins que le plafond. B = 56 pour les cinq nombres premiers de 89 à 193. Chaque valeur est dans l'intervalle de Jo, aucune n'en découle. Les valeurs pour p = 137 et 193 ne viennent que d'un programme.
 - **Ce que cela ne dit pas.** Aucun nombre premier entre 193 et 1540 n'a été calculé. On n'affirme donc pas que B = 56 pour tout p ≥ 89, ni que B = 6 à w = 2 pour tout p ≥ 41 : ce sont des observations sur huit corps.
 
 ## Comparaison avec les bornes connues
@@ -105,7 +105,8 @@ Onze cases n'ont qu'une recherche heuristique (`search/lower.py`) : elle constru
 Les bornes sont celles de PRIOR_ART.md, sections 2 à 4, reprises dans `search/bounds.py`. Aucune valeur calculée ne sort de son intervalle prouvé.
 
 - **Petits budgets, 3w ≤ r : B ≤ w + 1.** Dans les 16 cases concernées, B = w + 1 : la borne est atteinte.
-- **Décodage unique, 2w ≤ r : B ≤ n.** La borne est atteinte par RS[8,2] sur F_17 à w = 3 (B = 8). Elle ne l'est pas par RS[8,4] à w = 2 (7, puis 6, contre 8), ni par RS[16,8] sur F_17 à w = 3 (5 contre 16).
+- **Décodage unique, 2w ≤ r : B ≤ n.** La borne est atteinte par RS[8,2] sur F_17 à w = 3 (B = 8). Elle ne l'est pas par RS[8,4] à w = 2 (7, puis 6, contre 8).
+- **Entre le tiers et la moitié de la distance minimale, (r + 1)/3 ≤ w < r/2 : B ≤ max{⌊n(r − w)/(w(r − 2w))⌋, w + 1}** (théorème 4.9, point 2, et remarque 4.10 de la synthèse ; PRIOR_ART.md, section 2). Parmi les cases de la campagne, cette borne ne s'applique qu'à w = 3 pour RS[8,1], où elle donne 10 et reste au-dessus de la borne 7 de Jo, et pour RS[16,8], où elle donne 13 au lieu de 16. Pour RS[16,8] les valeurs obtenues sont en dessous : 5 sur F_17, et au moins 4 sur F_97.
 - **Borne inférieure générale, B ≥ min(w, p)** (lemme 4.16 de la synthèse). Toutes les valeurs et toutes les bornes obtenues sont strictement au-dessus.
 - **Extrémité w = r − 1** (théorème de Jo). Pour p = 17 et 41, toutes les cases d'extrémité valent p : RS[8,4] (17 et 41), RS[8,2] (17), RS[8,1] (17), RS[16,8] (17, par le théorème). Pour RS[8,4], la borne supérieure min(56, p) est atteinte partout sauf à p = 73.
 - **Borne inférieure explicite du lemme C.1 de la synthèse** (PRIOR_ART.md, section 4). Elle donne 4 pour RS[8,4] à w = 2 ; à w = 3, elle donne 16 pour p = 17 et 40 pour p = 41, 73, 113. Les maxima calculés sont au-dessus : 7 ou 6, puis 17, 41, 54, 56.
@@ -126,7 +127,7 @@ C'est une remarque sur l'énoncé tel qu'il est imprimé dans la synthèse. L'ar
 ## Ce qui reste ouvert
 
 - La question du prix, entière. Rien ici ne s'en approche.
-- Les cases sans valeur : RS[8,1] sur F_17 à w = 4 (non calculée) et à w = 5 (≥ 10, intervalle prouvé de 5 à 14) ; RS[16,8] sur F_17 à w = 4 (≥ 7, au plus 16) ; RS[16,8] sur F_97 à w = 3, 4, 5, 6 (≥ 4, 6, 12, 74, contre au plus 16, 16, 97, 97).
+- Les cases sans valeur : RS[8,1] sur F_17 à w = 4 (non calculée) et à w = 5 (≥ 10, intervalle prouvé de 5 à 14) ; RS[16,8] sur F_17 à w = 4 (≥ 7, au plus 16) ; RS[16,8] sur F_97 à w = 3, 4, 5, 6 (≥ 4, 6, 12, 74, contre au plus 13, 16, 97, 97).
 - Les dix cases confirmées une seule fois.
 - RS[8,4] à w = 3 pour les nombres premiers entre 193 et 1540 : la valeur 56 n'y est ni calculée ni prouvée.
 - RS[8,4] à w = 2 : pourquoi 7 pour p = 17 et 6 ensuite, et si 6 est la valeur pour tout p ≥ 41. Aucune preuve ici.
@@ -138,7 +139,7 @@ C'est une remarque sur l'énoncé tel qu'il est imprimé dans la synthèse. L'ar
 - **Pas de preuve formelle.** L'exhaustivité repose sur du code C et sur l'accord de deux programmes.
 - **Indépendance partielle de `lines` et `functionals`.** Ce sont deux programmes pour une même méthode : écrits séparément, ils comptent les défis mauvais d'une droite de deux façons différentes, mais ils énumèrent la même famille réduite de droites. Là où ils sont les deux seules confirmations (RS[8,4] à w = 3 pour p = 41 à 113, et RS[8,2] à w = 4 et 5), leur accord ne contrôle pas la réduction par symétries elle-même. Deux de ces sept cases en dépendent, celles dont la valeur est sous la borne supérieure prouvée : RS[8,4] à w = 3 pour p = 73, et RS[8,2] à w = 4. Cette réduction est contrôlée ailleurs : par `incidence`, qui énumère autrement, sur les cases où il tourne ; par la référence numpy avec la symétrie de rotation désactivée (RS[8,4] sur F_17) ; par l'énumération directe sur quatre codes minuscules.
 - **Un seul programme exhaustif pour RS[8,1] et RS[16,8].**
-- **Cinq calculs différés**, faute d'accès à la seconde machine : `lines` pour RS[8,4] à p = 137 (w = 1, 2, 3) et à p = 193 (w = 3), et `incidence` pour RS[8,1] sur F_17 à w = 4. Conséquence : RS[8,4] à w = 3 reste `exact (1 method)` pour p = 137 et 193, et RS[8,1] à w = 4 est `not computed`. Pour p = 137 à w = 1 et 2, deux autres programmes concordent déjà ; il ne manque qu'une troisième confirmation.
+- **Cinq calculs différés**, faute d'accès à la seconde machine : `lines` pour RS[8,4] à p = 137 (w = 1, 2, 3) et à p = 193 (w = 3), et `incidence` pour RS[8,1] sur F_17 à w = 4. Conséquence : RS[8,4] à w = 3 reste `exact (1 program)` pour p = 137 et 193, et RS[8,1] à w = 4 est `not computed`. Pour p = 137 à w = 1 et 2, deux autres programmes concordent déjà ; il ne manque qu'une troisième confirmation.
 - **Bornes inférieures faibles sur RS[16,8].** En 600 s l'heuristique n'y examine que 4000 à 95 000 droites environ (champ `lines` des fichiers). Ces bornes peuvent être loin de la vraie valeur.
 - **Reproductibilité.** L'heuristique est limitée par le temps : une autre machine peut rendre une autre paire et une autre borne. Un programme exhaustif peut aussi enregistrer une paire différente d'une exécution à l'autre (les égalités entre droites sont départagées par l'ordonnancement des threads) ; le maximum ne change pas.
 - **Sources non lues.** L'antériorité n'est vérifiée que dans les sources listées dans PRIOR_ART.md ; sa section « Not verified » dit ce qui n'a pas été lu.
@@ -152,3 +153,4 @@ C'est une remarque sur l'énoncé tel qu'il est imprimé dans la synthèse. L'ar
 - Calculer RS[8,4] à w = 3 pour des nombres premiers entre 193 et 1540.
 - Réécrire en C le comptage de l'heuristique, pour resserrer les bornes inférieures sur RS[16,8].
 - Lire l'article d'origine du théorème 4.8.
+- Ajouter comme contrôle l'identité de comptage des orbites (lemme de Burnside) pour la famille de droites que partagent les deux programmes de droites.
